@@ -1,11 +1,14 @@
-const mongoose = require('mongoose')
+import mongoose from 'mongoose'
 
-mongoose.connect('mongodb://localhost/moodRING', {
-    useNewUrlParser:true,
-    useUnifiedTopology:true
-})
-.then(( ) => {
-    console.log('Connected to moodRING DB')
-}).catch((err) => {
-    console.log(err)
-})
+if (!process.env.MONGO_URI) {
+    throw new Error('MONGO_URI environment variable is required')
+}
+
+mongoose.set('strictQuery', false)
+
+mongoose.connect(process.env.MONGO_URI)
+    .then(() => {
+        console.log('Connected to moodRING DB')
+    }).catch((err) => {
+        console.log(err)
+    })

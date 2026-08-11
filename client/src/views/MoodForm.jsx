@@ -1,52 +1,29 @@
-import React, { useState, useEffect, useContext } from "react";
-import { UserContext } from "../contexts/UserContext";
-import axios from "axios";
-import { useNavigate } from "react-router-dom";
-import styles from "../components/Background.module.css";
+import api from "../config/api";
 import Orb from "../components/Orb";
-import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
-import NotFound from "../components/NotFound";
+import NavBar from "../components/NavBar";
 import Search from "../components/Search";
-import uriTip from "../assets/uri_img.png";
+import NotFound from "../components/NotFound";
+import { useNavigate } from "react-router-dom";
+import { UserContext } from "../contexts/UserContext";
+import { useState, useEffect, useContext } from "react";
+import styles from "../components/Background.module.css";
 
-const MoodForm = (props) => {
+const MoodForm = () => {
   const navigate = useNavigate();
-  // const {loggedUser} = props
+  const { loggedUser, setLoggedUser, width } = useContext(UserContext);
 
+  const [errors, setErrors] = useState({});
+  const [pickingTrack, setPickingTrack] = useState(false);
   const [formData, setFormData] = useState({
     trackURI: "",
-    moodDescription: "",
-    hueRotateValue: 0,
-    brightnessValue: 75,
-    saturateValue: 100,
     trackSearch: "",
     artistSearch: "",
+    hueRotateValue: 0,
+    saturateValue: 100,
+    brightnessValue: 75,
+    moodDescription: "",
   });
-  const [errors, setErrors] = useState({});
-  const [displayTooltip, setDisplayTooltip] = useState(false);
-  const [pickingTrack, setPickingTrack] = useState(false);
-
-  // const [loggedUser, setLoggedUser] = useState("");
-  const { loggedUser, setLoggedUser, width } = useContext(UserContext);
-  // const username = loggedUser.username;
-
-  // const backGroundBoxStyle = {background: '#b5b5b5', filter:`grayscale(100%)sepia(50%)hue-rotate(${mood.hueRotateValue}deg)brightness(${mood.brightnessValue/2+50}%)saturate(${mood.saturateValue/5}%)`}
-
-  useEffect(() => {
-    axios
-      .get("http://localhost:8000/api/getLoggedUser", { withCredentials: true })
-      .then(
-        (res) => (
-          console.log(res),
-          setLoggedUser({
-            id: res.data.user._id,
-            username: res.data.user.username,
-          })
-        )
-      )
-      .catch((err) => console.log(err));
-  }, []);
 
   const handleChange = (e) => {
     let key = e.target.name;
@@ -58,24 +35,18 @@ const MoodForm = (props) => {
     e.preventDefault();
 
     let modifiedTrackURI = formData.trackURI.replace("spotify:track:", "");
-    console.log(modifiedTrackURI);
 
-    axios
-      .post(
-        "http://localhost:8000/api/addMood",
-        {
-          trackURI: modifiedTrackURI,
-          moodDescription: formData.moodDescription,
-          hueRotateValue: formData.hueRotateValue,
-          brightnessValue: formData.brightnessValue,
-          saturateValue: formData.saturateValue,
-          postedBy: loggedUser.username,
-          postedByID: loggedUser.id,
-        },
-        { withCredentials: true }
-      )
-      .then((res) => {
-        console.log(res);
+    api
+      .post("/api/addMood", {
+        trackURI: modifiedTrackURI,
+        moodDescription: formData.moodDescription,
+        hueRotateValue: formData.hueRotateValue,
+        brightnessValue: formData.brightnessValue,
+        saturateValue: formData.saturateValue,
+        postedBy: loggedUser.username,
+        postedByID: loggedUser.id,
+      })
+      .then(() => {
         navigate("/dashboard");
       })
       .catch((err) => {
@@ -84,26 +55,38 @@ const MoodForm = (props) => {
       });
   };
 
+  useEffect(() => {
+    api
+      .get("/api/getLoggedUser")
+      .then((res) =>
+        setLoggedUser({
+          id: res.data.user._id,
+          username: res.data.user.username,
+        })
+      )
+      .catch((err) => console.log(err));
+  }, []);
+
   return (
     <>
       {!loggedUser ? (
         <NotFound />
       ) : (
         <div
-          className="container-fluid no-gutters m-0 p-0"
-          // onClick={() => setPickingTrack(false)}
+          className="p-0 m-0 container-fluid no-gutters"
         >
           <NavBar />
-          <div className="col-12 row justify-content-center align-items-center m-0 p-1">
-            <p className="h2 text-white">Add a new mood</p>
+          {/* <p className='m-3 text-white h2'>Log a Mood</p> */}
+          <div className="p-4 col-12 row justify-content-center align-items-center">
+            <p className="pb-2 text-white h2">Add a new mood</p>
             <div
               style={{ background: "rgba(100,100,100,0.1)" }}
-              className="col-11 row justify-content-center m-1 rounded-4"
+              className="p-3 col-10 row justify-content-center rounded-4"
             >
-              <div className="row col-12 m-2 justify-content-center">
+              <div className="mt-3 row col-12 justify-content-center">
                 <div
                   style={{ background: "rgba(100,100,100,0.1)" }}
-                  className="row col-12 rounded-4 justify-content-center"
+                  className="row col-10 rounded-4 justify-content-center"
                 >
                   <Search
                     formData={formData}
@@ -113,22 +96,22 @@ const MoodForm = (props) => {
                   />
                 </div>
                 {errors.trackURI && (
-                  <p className=" col-12 text-danger h5">
+                  <p className=" col-8 text-danger h5">
                     {errors.trackURI.message}
                   </p>
                 )}
               </div>
 
               <form onSubmit={handleSubmit}>
-                <div className="col row m-0 justify-content-center align-items-center mb-5">
+                <div className="m-1 col row justify-content-center align-items-center">
                   <div
                     style={{ background: "rgba(100,100,100,0.1)" }}
-                    className="col-12 row align-items-center justify-content-center p-1 rounded-4"
+                    className="p-4 mt-4 col-10 row align-items-center justify-content-center rounded-4"
                   >
-                    <label className="form-label text-white h4 p-1">
+                    <label className="p-1 text-white form-label h4">
                       How does this track make you feel?
                     </label>
-                    <div className="col-11 p-2">
+                    <div className="p-2 col-6">
                       <input
                         type="text"
                         name="moodDescription"
@@ -149,32 +132,32 @@ const MoodForm = (props) => {
 
                   <div
                     style={{ background: "rgba(100,100,100,0.1)" }}
-                    className="col-12 row rounded-4 justify-content-center align-items-center p-1 mt-2"
+                    className="p-4 mt-4 col-10 row rounded-4 justify-content-center align-items-center"
                   >
                     <div className="col-12 justify-content-center">
-                      <label className="form-label text-white h4">
+                      <label className="text-white form-label h4">
                         What color do you associate with this emotion or track?
                       </label>
-                      {/* {errors.hueRotateValue && (
-                        <span className="text-danger h6">
+                      {errors.hueRotateValue && (
+                        <span className="text-danger h4">
                           {errors.hueRotateValue.message}
                         </span>
                       )}
                       <br />
                       {errors.brightnessValue && (
-                        <span className="text-danger h6">
+                        <span className="text-danger h4">
                           {errors.brightnessValue.message}
                         </span>
                       )}
                       <br />
                       {errors.saturateValue && (
-                        <span className="text-danger h6">
+                        <span className="text-danger h4">
                           {errors.saturateValue.message}
                         </span>
-                      )} */}
+                      )}
                       <br />
                       <Orb
-                        size={"100%"}
+                        size={"75%"}
                         formData={formData}
                         setFormData={setFormData}
                       />

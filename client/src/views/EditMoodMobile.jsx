@@ -1,56 +1,29 @@
-import React, { useState, useEffect, useContext } from "react";
-import { UserContext } from "../contexts/UserContext";
-import axios from "axios";
-import { useNavigate, useParams, Link } from "react-router-dom";
-import styles from "../components/Background.module.css";
+import api from "../config/api";
 import Orb from "../components/Orb";
-import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
+import NavBar from "../components/NavBar";
 import NotFound from "../components/NotFound";
-import uriTip from "../assets/uri_img.png";
+import { UserContext } from "../contexts/UserContext";
+import { useState, useEffect, useContext } from "react";
+import styles from "../components/Background.module.css";
+import { useNavigate, useParams } from "react-router-dom";
 
-const EditMood = (props) => {
+const EditMood = () => {
   const { id } = useParams();
-  // const {loggedUser} = props
-
   const navigate = useNavigate();
+  const { loggedUser, setLoggedUser, width } = useContext(UserContext);
 
+  const [errors, setErrors] = useState({});
+  const [notFoundError, setNotFoundError] = useState("");
   const [formData, setFormData] = useState({
     trackURI: "",
-    moodDescription: "",
     hueRotateValue: 0,
-    brightnessValue: 75,
     saturateValue: 100,
+    brightnessValue: 75,
+    moodDescription: "",
   });
-  const [errors, setErrors] = useState({});
-  // const [displayTooltip, setDisplayTooltip] = useState(false)
 
-  const [notFoundError, setNotFoundError] = useState("");
-  // const [loggedUser, setLoggedUser] = useState("")
-  const { loggedUser, setLoggedUser, width } = useContext(UserContext);
-  // const username = loggedUser.username;
-
-  // const backGroundBoxStyle = {background: '#b5b5b5', filter:`grayscale(100%)sepia(50%)hue-rotate(${mood.hueRotateValue}deg)brightness(${mood.brightnessValue/2+50}%)saturate(${mood.saturateValue/5}%)`}
-
-  useEffect(() => {
-    // axios.get('http://localhost:8000/api/getLoggedUser', {withCredentials:true})
-    // .then((res)=>(
-    //     console.log(res),
-    //     setLoggedUser({id:res.data.user._id, username:res.data.user.username})
-    // )).catch((err)=>(
-    //     console.log(err)
-    // ))
-    axios
-      .get(`http://localhost:8000/api/mood/${id}`, { withCredentials: true })
-      .then((res) => {
-        console.log(res);
-        setFormData(res.data);
-      })
-      .catch((err) => {
-        console.log(err);
-        setNotFoundError("A mood with that ID does not exist.");
-      });
-  }, []);
+  const modifiedTrackURI = formData.trackURI.replace("spotify:track:", "");
 
   const handleChange = (e) => {
     let key = e.target.name;
@@ -58,25 +31,18 @@ const EditMood = (props) => {
     setFormData({ ...formData, [key]: value });
   };
 
-  const modifiedTrackURI = formData.trackURI.replace("spotify:track:", "");
-
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    axios
-      .put(
-        `http://localhost:8000/api/update/${id}`,
-        {
-          moodDescription: formData.moodDescription,
-          hueRotateValue: formData.hueRotateValue,
-          brightnessValue: formData.brightnessValue,
-          saturateValue: formData.saturateValue,
-          postedBy: loggedUser.username,
-        },
-        { withCredentials: true }
-      )
-      .then((res) => {
-        console.log(res);
+    api
+      .put(`/api/update/${id}`, {
+        postedBy: loggedUser.username,
+        saturateValue: formData.saturateValue,
+        hueRotateValue: formData.hueRotateValue,
+        brightnessValue: formData.brightnessValue,
+        moodDescription: formData.moodDescription,
+      })
+      .then(() => {
         navigate("/dashboard");
       })
       .catch((err) => {
@@ -85,28 +51,40 @@ const EditMood = (props) => {
       });
   };
 
+  useEffect(() => {
+    api
+      .get(`/api/mood/${id}`)
+      .then((res) => {
+        setFormData(res.data);
+      })
+      .catch((err) => {
+        console.log(err);
+        setNotFoundError("A mood with that ID does not exist.");
+      });
+  }, []);
+
   return (
     <>
       {!loggedUser ? (
         <NotFound />
       ) : (
-        <div className="container-fluid no-gutters m-0 p-0">
+        <div className="p-0 m-0 container-fluid no-gutters">
           <NavBar />
           {notFoundError ? (
-            <p className="m-3 h2 text-white">
+            <p className="m-3 text-white h2">
               The entry you are looking for does not exist.
             </p>
           ) : (
             <>
-              {/* <p className='m-3 h2 text-white'>Edit a Mood</p> */}
-              <div className="col-12 row justify-content-center align-items-center m-0 mb-5 p-1">
+              {/* <p className='m-3 text-white h2'>Edit a Mood</p> */}
+              <div className="p-1 m-0 mb-5 col-12 row justify-content-center align-items-center">
                 <form
                   style={{ background: "rgba(100,100,100,0.1)" }}
-                  className="col-11 row justify-content-center m-1 rounded-4"
+                  className="m-1 col-11 row justify-content-center rounded-4"
                   onSubmit={handleSubmit}
                 >
-                  <div className="col row m-1 justify-content-center align-items-center">
-                    <div className="col-12 pt-2">
+                  <div className="m-1 col row justify-content-center align-items-center">
+                    <div className="pt-2 col-12">
                       <iframe
                         style={{ borderRadius: 14 }}
                         src={`https://open.spotify.com/embed/track/${modifiedTrackURI}?utm_source=generator`}
@@ -119,15 +97,15 @@ const EditMood = (props) => {
                     </div>
                     <div
                       style={{ minHeight: "20vh" }}
-                      className="col-12 row m-1 align-items-evenly"
+                      className="m-1 col-12 row align-items-evenly"
                     >
-                      <label className="form-label text-white h4 p-1">
+                      <label className="p-1 text-white form-label h4">
                         How does this track make you feel?
                       </label>
                       <input
                         type="text"
                         name="moodDescription"
-                        className="form-control m-1"
+                        className="m-1 form-control"
                         onChange={(e) => handleChange(e)}
                         value={formData.moodDescription}
                       />
@@ -138,9 +116,9 @@ const EditMood = (props) => {
                       )}
                       <br />
                     </div>
-                    <div className="col-12 row rounded-4 justify-content-center align-items-center p-1 mt-2">
+                    <div className="p-1 mt-2 col-12 row rounded-4 justify-content-center align-items-center">
                       <div className="col-12 justify-content-center">
-                        <label className="form-label text-white h4">
+                        <label className="text-white form-label h4">
                           What color do you associate with this emotion or
                           track?
                         </label>
