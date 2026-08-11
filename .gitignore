@@ -1,15 +1,16 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.js
 
 # testing
-/coverage
+coverage/
 
 # production
-/build
+dist/
+build/
 
 # misc
 .DS_Store
@@ -22,8 +23,11 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-node_modules/
-coverage/
-build/
-.DS_Store
-.env
+
+# syncthing files
+.stfolder
+.stversions
+.stignore
+
+# old AWS DB backup (mongodump export - kept locally for redeploy restore, contains real user data)
+moodring_backup.tar.gz
