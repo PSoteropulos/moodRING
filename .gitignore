@@ -31,3 +31,6 @@ yarn-error.log*
 
 # old AWS DB backup (mongodump export - kept locally for redeploy restore, contains real user data)
 moodring_backup.tar.gz
+
+# DB dumps produced by scripts/db-backup.sh - real user data, never goes to git
+backups/
